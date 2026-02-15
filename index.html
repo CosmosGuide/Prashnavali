@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="description" content="Prashnavali - Divine Oracle Reading Application">
+    <meta name="theme-color" content="#1a2a44">
+    <title>Prashnavali | CosmosGuide</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --primary: #1a2a44;
+            --accent: #c5a059;
+            --light: #f4f7f6;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --error: #f44336;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--light) 0%, #e8ecf1 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: white;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border-radius: 16px;
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .brand-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .logo-circle {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--primary), #2c3e50);
+            color: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-weight: bold;
+            font-size: 1.8rem;
+            border: 3px solid var(--accent);
+            box-shadow: 0 4px 15px rgba(197, 160, 89, 0.3);
+        }
+
+        .brand-header h1 {
+            color: var(--primary);
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        .brand-header p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(197, 160, 89, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 10px;
+            background: var(--primary);
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            width: 100%;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(26, 42, 68, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+        }
+
+        .btn-danger {
+            background: var(--error);
+        }
+
+        .btn-small {
+            padding: 10px 16px;
+            font-size: 0.9rem;
+        }
+
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .btn-full {
+            grid-column: 1 / -1;
+        }
+
+        .prashna-options {
+            display: grid;
+            gap: 10px;
+        }
+
+        .prashna-btn {
+            padding: 16px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .prashna-btn:hover {
+            border-color: var(--accent);
+            background: #faf8f3;
+            transform: translateX(4px);
+        }
+
+        .prashna-btn small {
+            display: block;
+            font-size: 0.8rem;
+            color: #999;
+            font-weight: normal;
+            margin-top: 4px;
+        }
+
+        .grid-container {
+            display: grid;
+            gap: 8px;
+            margin: 20px 0;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 10px;
+        }
+
+        .grid-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--accent), #d4af37);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(197, 160, 89, 0.2);
+        }
+
+        .grid-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(197, 160, 89, 0.4);
+        }
+
+        .grid-btn:active {
+            transform: scale(0.98);
+        }
+
+        .answer-slot {
+            margin: 20px 0;
+            padding: 18px;
+            background: linear-gradient(135deg, #fff8e1, #fffbf0);
+            border-left: 5px solid var(--accent);
+            border-radius: 10px;
+            min-height: 80px;
+            text-align: left;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #333;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .answer-slot.placeholder {
+            color: #999;
+            font-style: italic;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .answer-header {
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .session-info {
+            background: #f0f4f8;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .session-info strong {
+            color: var(--primary);
+        }
+
+        .page-title {
+            font-size: 1.6rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin: 20px 0 15px 0;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 15px 0;
+        }
+
+        .stat-box {
+            padding: 12px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            text-align: center;
+            border-left: 4px solid var(--accent);
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #999;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            color: #856404;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            color: #155724;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            color: #721c24;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+                border-radius: 12px;
+            }
+
+            .page-title {
+                font-size: 1.4rem;
+            }
+
+            .btn-group {
+                grid-template-columns: 1fr;
+            }
+
+            .grid-container {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .grid-btn {
+                padding: 10px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .grid-container {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .divider {
+            height: 1px;
+            background: #e0e0e0;
+            margin: 20px 0;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-20 {
+            margin-top: 20px;
+        }
+
+        .mb-15 {
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="brand-header">
+            <div class="logo-circle">🔮</div>
+            <h1>Prashnavali</h1>
+            <p>Divine Oracle Reading Application</p>
+        </div>
+
+        <!-- LOGIN PAGE -->
+        <div id="loginPage" class="page active">
+            <div class="page-title">Welcome</div>
+
+            <div class="form-group">
+                <label for="username">Enter Your Name</label>
+                <input type="text" id="username" placeholder="Your full name...">
+            </div>
+
+            <button class="btn btn-secondary" onclick="startSession()">Start Session 🙏</button>
+
+            <div class="divider mt-20"></div>
+
+            <p style="text-align: center; color: #999; font-size: 0.85rem; margin-top: 15px;">
+                Prashnavali is an ancient system of divination used to seek guidance on important questions and life decisions.
+            </p>
+        </div>
+
+        <!-- LANDING PAGE -->
+        <div id="landingPage" class="page">
+            <div class="session-info">
+                👤 <strong id="displayUsername">User</strong> | Questions: <strong id="questionCount">0</strong>
+            </div>
+
+            <div class="page-title">Select Prashnavali</div>
+
+            <div class="prashna-options">
+                <button class="prashna-btn" onclick="initPrashnavali('Ganesha Prashnavali', 64)">
+                    🐘 Ganesha Prashnavali
+                    <small>64 Slots | Ganesha Chakra</small>
+                </button>
+                <button class="prashna-btn" onclick="initPrashnavali('Sola Ank16', 16)">
+                    ✨ Sola Ank16 Prashnavali
+                    <small>16 Slots | Classic Oracle</small>
+                </button>
+                <button class="prashna-btn" onclick="initPrashnavali('Yugadidev Prashnavali', 36)">
+                    🌟 Yugadidev Prashnavali
+                    <small>36 Slots | Vedic System</small>
+                </button>
+                <button class="prashna-btn" onclick="initPrashnavali('Suryanarayana Prashnavali', 20)">
+                    ☀️ Suryanarayana Prashnavali
+                    <small>20 Slots | Solar Guidance</small>
+                </button>
+            </div>
+
+            <div class="btn-group mt-20">
+                <button class="btn btn-success" onclick="downloadPDF()">
+                    📥 Download Report
+                </button>
+                <button class="btn btn-danger" onclick="clearSession()">
+                    🔄 Clear Data
+                </button>
+            </div>
+
+            <button class="btn btn-group" style="grid-column: 1 / -1; margin-top: 15px; background: #666;" onclick="logout()">
+                Logout
+            </button>
+        </div>
+
+        <!-- PRASHNA PAGE -->
+        <div id="prashnaPage" class="page">
+            <div class="session-info">
+                👤 <strong id="displayUsername2">User</strong> | 📋 <strong id="currentPrashnaTitle2">Prashnavali</strong>
+            </div>
+
+            <div class="page-title" id="currentPrashnaTitle">Prashnavali</div>
+
+            <div class="form-group">
+                <label for="userQuestion">Your Question 🤔</label>
+                <textarea id="userQuestion" placeholder="Ask your question clearly and focus on it..."></textarea>
+            </div>
+
+            <p style="text-align: center; color: #999; font-size: 0.85rem; margin-bottom: 15px;">
+                Focus on your question and pick a number
+            </p>
+
+            <div class="grid-container" id="gridArea"></div>
+
+            <div class="answer-slot placeholder" id="answerSlot">
+                Select a number to reveal guidance...
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="nextQuestion()">
+                    ➕ Next Question
+                </button>
+                <button class="btn" style="background: #999;" onclick="showPage('landingPage')">
+                    ← Back
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let sessionData = [];
+        let currentPrashnaType = '';
+        let currentGridCount = 0;
+
+        const answerLibraries = {
+            "Sola Ank16": [
+                "1. Good - the work that you have asked will be done. Business will give profits after 24 days the planned work will be successful in every way. don't worry about anything your palm has a mole which tells those omens are good the planned work will have very good success",
+                "2. Good - the work that you have planned will give good profits your desire for marriage will be fulfilled wealth will be received all desires will be fulfilled all of a sudden. This will happen after eight days hopes will materialize. your chest has a mole this is indication of your success. Regard these words as true.",
+                "3. Medium – This work has many dangers therefore don't do it if you desire to do it, do after twelve or fifteen days it will be good your body has a mole take my words as true due to this spot.",
+                "4. Good- money will be received due to success in work. desired wish will be fulfilled profits are likely in big business trust it you have a mole in your right this will render success.",
+                "5. Bad- this work will generate worry. some one dear to you will suffer. you will be worried loss of money and agonies are there. the business is medium for fifteen days, afterwards it will be good trouble is there for seven days.",
+                "6. Good – work will be done and success achieved. trust it. you will win you will have joys like marriage hopes will materialize at this time air is flowing through right nostril of your nose this is a good omen.",
+                "7. Good – the work that you planned will materialize business will have good profits. money is waiting for you. wealth will be gained trust it a person desires your welfare you have a mole in your right body this says that good days are ahead.",
+                "8. Medium – this work will give you worries and will not be profitable, there will be hardships later on you will be all right but this omen is medium this work cannot be accomplished before 15 or 24 days.",
+                "9. Good- this work will render honours in royal court business will be profitable your home will have joys like birth of a son the work that you have planned that too will be accomplished you have a mole in your chest this is a sure indication of profits.",
+                "10. Good – the work that you have planned will be accomplished in 15 days you will have bliss. good days are a head. All people will seek your advice. What ever you will say will be followed. this work will render glory. Hardships will go away.",
+                "11. Good- This work will materialize in 28 days one thing/news will render profits. all hopes will be fulfilled. There is a mole on your arm. this is an indication that everything will be all right.",
+                "12. Medium – the disease will give great agonies. Don't do this work. This will create problems. Start it after 5 or 7 days. if it materializes in 8 days regard it as true.",
+                "13. Medium- this work will cause fear. The work that you have thought in this omen will render danger, in the way you will meet thieves. This work will cause conflicts, therefore don't do it, your medium nostril is in operation. This indicates that what I say is true.",
+                "14. Good – the work that you have planned will materialize soon. There will be profits beyond expectation. Work will be accomplished. Your desired work will be possible after 24 days.",
+                "15. Good- the work that you have thought in your mind will be accomplished. There will be joys like birth of a son. You will hear something new. Friends will cause happiness. Don't worry about anything. you have a mole on your right arm. this says that good days are ahead.",
+                "16. Good – this omen will give honour from royal court. You will get money, remain happy."
+            ],
+            "Ganesha Prashnavali": [
+                "1. When ever you get time chant the name of ram , all your wishes will be fulfilled.",
+                "2. There is a possibility of failure or harm in what ever work you are planning to do , plan to do something else or change your plan . Feed the cow with fodder.",
+                "3. The time has come for your worries to be relieved. Difficulties will go away, and success will come. You should worship the Peepal tree every day.",
+                "4. You will gain benefits. There will be growth in the family. There are also indications of acquiring wealth and prosperity. You should worship your family deity.",
+                "5. You should worship Lord Shahnadev. If you need to go on a business trip, don't worry. You will gain benefits.",
+                "6. Worship Lord Ganesha every morning. By the end of this month , all your wishes will be fulfilled.",
+                "7. The financial shortage will soon be resolved. There will be growth in the family. You will gain wealth through a woman.",
+                "8. You are likely to receive both wealth and progeny. Worshipping Lord Shahnadev on Saturdays will bring you benefits.",
+                "9. Your planetary position is favorable. The item that was lost ( or left you ) to you will be recovered.",
+                "10. Your message brings a good omen. This prediction suggests that you will soon receive some good news that will bring you happiness. Additionally, all your desires will be fulfilled. Daily worship will help in maintaining your spiritual growth and positive energy.May peace, happiness, and success always remain in your life!",
+                "11. If you are facing obstacles in business, start another business. Offer water daily to a peepal tree. Success will follow.",
+                "12. You will receive benefits from the state. The east direction is auspicious for you. There is a possibility of travel and u will benefit in this direction. You will gain respect and honor.",
+                "13. Your best time is coming in just a few days. Engaging in the clothing business will be better. Everything will be favorable.",
+                "14. The desire in your mind will be fulfilled. There is a possibility of receiving benefits from the government. You will gain from friends or siblings.",
+                "15. If you see yourself going to a village in your dream, good news will come. You will benefit from your son. There are also possibilities of gaining wealth.",
+                "16. Worship the goddess devi maa . She will come in your dreams to guide you. Success will follow.",
+                "17. Good times have arrived for you. Worries will disappear. You will gain wealth and happiness.",
+                "18. You may go on a journey. The journey will be auspicious, pleasant, and beneficial. Worship your family goddess.",
+                "19. About one and a half years remain for your troubles to be resolved. Whatever you decide, consult your parents first. Serve your family deity and the Brahmin.",
+                "20. Worship Lord Shani on Saturday. The obstacles related to your work will be removed. Financial problems will also be resolved.lost articles will be found.",
+                "21. You will achieve success in whatever work you undertake. There are also possibilities of an overseas journey. Worship Lord Ganesha.",
+                "22. If there are conflicts in your home, worship God daily and serve your parents. You will experience peace.",
+                "23. Your problems will soon be resolved. Focus on your work and worship Lord Shiva.",
+                "24. Your house is not favorable, so worship the nine planets daily. This will alleviate your problems and bring benefits.",
+                "25. Due to financial constraints, there are conflicts in your home. In a few days, your problems will be resolved. Worship Goddess Lakshmi daily.",
+                "26. If negative thoughts are coming into your mind, let them go and have a Satyanarayana Katha performed at home. You will gain benefits.",
+                "27. What you are currently doing is not suitable for you, so consider other options. Worship your family deity.",
+                "28. Worship the peepal tree and light a lamp. There will be no tension in your home, and you will also gain financial benefits.",
+                "29. Daily worship Lord Vishnu, Shiva, and Brahma. This will bring you the desired success and peace in your home.",
+                "30. Observing the Sunday fast and worshiping the Sun will bring benefits. Exercise a bit of caution in business or job matters. You will achieve success.",
+                "31. You will gain profits in business. There will be an atmosphere of happiness at home, and everything will be fine. Distribute sweets to young children.",
+                "32. You are unnecessarily keep worrying Everything is fine. Your worries will be resolved. Feed fodder to a cow.",
+                "33. Serve your parents, feed a Brahmin, and worship Lord Shri Ram. Your desires will be fulfilled.",
+                "34. Your wishes will be fulfilled. There will be an increase in wealth, resources, and family prosperity. Feed a dog with oil chappati.",
+                "35. The conditions are not favorable for you. Think carefully about whatever you do and take advice from your elders. Worship Lord Dattatreya.",
+                "36. Offer sweets to Lord Ganesha daily and worship him. Your difficulties will be resolved. Keep patience and have courage.",
+                "37. Continue with what you are currently doing. You will gain benefits from it in the future. Worship Lord Vishnu.",
+                "38. If you are constantly worried about financial matters, don't panic. Favorable times are coming for you in a few days. On Tuesday, offer sindhoor to Lord Hanuman.",
+                "39. Having a Satyanarayana Katha performed will help alleviate your troubles. You will also achieve success.",
+                "40. Worshiping Lord Hanuman will be beneficial for you. You will gain profits in farming and business, and you will achieve success in every field.",
+                "41. You will gain financial benefits. There will be prosperity in your family, and worries will be resolved. Worship your family deity.",
+                "42. You will achieve success soon. You will have the support of your parents and friends. Perform charitable acts and donate to the poor.",
+                "43. Pending work will be completed. Financial problems will be resolved. You will receive support from friends. Make decisions thoughtfully. Offer mishri and butter to Lord Krishna.",
+                "44. Engage in religious activities and perform daily worship. This will bring you benefits and make your pending tasks easier.",
+                "45. Maintain patience. Do not waste time on unnecessary worries. You will receive desired results. Keep worshiping God.",
+                "46. You may need to go on a religious pilgrimage, which has the potential to bring benefits. Recite the Gayatri Mantra daily.",
+                "47. Offer water to the Sun and worship him daily. You will not be troubled by enemies, and your wishes will be fulfilled.",
+                "48. Continue with what you are doing. You will meet old friends who will be beneficial for you. Offer water to the peepal tree daily.",
+                "49. If you are facing financial difficulties, recite the Shri Suktam daily and worship Goddess Lakshmi. Your problems will be resolved.",
+                "50. You will get your right ,Your work will surely succeed. Don't worry; just stay focused and continue your efforts. Be sure to perform daily worship.",
+                "51. You will succeed in the business you wish to pursue. Do not undertake any wrong actions for money. Make sure to give charity to those in need daily.",
+                "52. In a month, your troubles will be resolved, and you will start achieving success. Feed young girls.",
+                "53. If you are considering going abroad, definitely proceed with the plan. You will achieve success in this endeavor. Worship Lord Ganesha.",
+                "54. Whatever you undertake, make sure to consult someone before proceeding; otherwise, there could be obstacles. Do not be afraid of challenges. Success will surely follow.",
+                "55. Light a lamp daily in the temple ; this will bring you benefits and fulfill your wishes.",
+                "56. If you are worried about your relative's health issues recite maha mritunjaya mantra daily. In a few days, your problems will be resolved.",
+                "57. The current circumstances are not favorable for you. Focus on your work. For improvement & promotion , feed chappati to cow.",
+                "58. Wealth, prosperity, and all comforts are in your fortune. Be patient and, with faith in God, offer a coconut to Goddess Lakshmi.",
+                "59. What you are planning will definitely be completed, but it may require the support of others. Worship Lord Shani.",
+                "60. If you do not have disagreements with your family, you will achieve success. Light a four-wick lamp in front of Lord Hanuman daily.",
+                "61. If you are worried about your career, worshiping Lord Ganesha will bring you benefits.",
+                "62. Go to the temple of Lord Shiva daily, offer a pot of water, and light a lamp. Your pending tasks will be completed.",
+                "63. If you want to know about a certain matter and it does not seem favorable, stop thinking about it.",
+                "64. God bless you in your endeavors. Trust God and align by religious activities."
+            ],
+            "Yugadidev Prashnavali": [
+                "1. if A comes, then take It for granted that victory, profit, learning, luxury, wealth and spouse will be gained. You will be blessed with a son and overall welfare is likely.",
+                "2. if AA is there, grief, repentance, fear quarrel opposition destruction and terrible disease are likely.",
+                "3. if E is there then luxuries and gain of a son are likely soon. wealth, learning and success of all kinds will be achieved and safe journey back to hometown is predicted.",
+                "4. if EE is there is profits in all ventures remarkable progress, success in all endeavors, and reunion with friends is likely.",
+                "5. if u comes grief repentance and hurdles are likely. Grave problems are in the offing and someone may attack you with a weapon.",
+                "6. if oo is there you will receive items of luxury and comforts. Good esteem, success in all ventures, well –being and victory are on the cards.",
+                "7. if j comes then remember that losses are likely, success is denied. There will be differences with friends and possibilities of imprisonment and an indication of death exists.",
+                "8. if jha comes then gain of gold and silver, good luck, receipt of land and success in ventures are on the cards.",
+                "9. if nya comes then conflicts, disease, murder imprisonment unfortunate incidents and loss of money is likely.",
+                "10. if T comes then loss of money hurdles grief sorrows and failure in all ventures are likely.",
+                "11. if The comes it indicates that you will get a beautiful pitcher/jug, eight types of wealth and luxuries and your diseases will be cured.",
+                "12. if D comes it indicates profits, long life, welfare, good health and wealth.",
+                "13. if CHHA comes then gain of flag, gems. Crown is expected name and fame prosperity expected. good health and receipt of land is also there.",
+                "14. BHA indicates gain of money and delicious foods, success in all endeavors and you will ever be free of fear.",
+                "15. M indicates imprisonments, difficulties at every place, serious disease and failure in effort.",
+                "16. Y indicates glory, wealth, and prosperity. The wicked enemy will become your servant and journey will be successful.",
+                "17. R indicates grief sorrows conflicts separation loss of money and death.",
+                "18. DHA indicates loss of wisdom grief worries danger and failure in all efforts.",
+                "19. CHA indicates victory gains honour from rulers, and welfare in all respects and success in endeavors.",
+                "20. B indicates imprisonment, conflicts and fear from rulers' death and expulsion from country.",
+                "21. S comes it means failure in ventures, great danger and absence of success in all jobs.",
+                "22. H indicates freedom from problems, getting success of all kinds all desires be fulfilled as per the requirements.",
+                "23. L indicates profits addition in family members, good progress good luck receipt of desired thing and honour from king,",
+                "24. ANA denotes success in all ventures gain of desired products and wealth will get peace good health and success.",
+                "25. ADA indicates loss of wealth great fear will require too much work loss of job and failure in plan.",
+                "26. F denotes gains good luck receipt of wealth victory welfare and good health.",
+                "27. SHA comes it means gain of wealth blessing of rulers and birth of a son.",
+                "28. SHAA indicates grief great danger failure in plan and tremendous difficulties.",
+                "29. V indicates loss in work.",
+                "30. THA indicates what you have learnt will be forgotten soon, the gone persons will not come back mind will be wavering bad luck and loss of money.",
+                "31. RI comes then it indicates gain of kingdom and gems of different types success in all endeavors and reunion with family members.",
+                "32. P comes it means loss of money murder imprisonment severe problems addictions and madness.",
+                "33. N indicates grave danger loss of money weakening of luck perils and failures in all enterprises.",
+                "34. DHA indicates gain of wealth improvements in lifespan and health success in endeavors and good luck in every sphere.",
+                "35. D comes it denotes loss of job grief conflict with wife, guilt, person gone away will not come back and separation from brothers.",
+                "36. THA indicates luxuries of various kinds victory sound health success in journey and in all endeavors."
+            ],
+            "Suryanarayana Prashnavali": [
+                "1 – you can get success.",
+                "2- your hard work will bring success.",
+                "3- you will get profit with huge success.",
+                "4 - this is an ordinary problem. You will have to work more.",
+                "5- success is in favour of you.",
+                "6 – you will get good luck with success.",
+                "7 – your goal is near you.",
+                "8- do little more work for this.",
+                "9 – communication will show you the right path.",
+                "10 – you will find a help of a person.",
+                "11- Happiness and success are both on the way.",
+                "12- you leave this on the god.",
+                "13- result is of an average success.",
+                "14- good luck and success is with you.",
+                "15– some problems are still there but do not worry.",
+                "16– unsuccessful and bad result.",
+                "17– your energy will make a day for you.",
+                "18– you are doing hard work but goal is still far.",
+                "19- Do not fear this this is for some time only.",
+                "20- Your life will get fulfilled with success."
+            ]
+        };
+
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function startSession() {
+            const username = document.getElementById('username').value.trim();
+            if (!username) {
+                alert('Please enter your name to start.');
+                return;
+            }
+            document.getElementById('displayUsername').textContent = username;
+            document.getElementById('displayUsername2').textContent = username;
+            updateQuestionCount();
+            showPage('landingPage');
+        }
+
+        function initPrashnavali(name, count) {
+            currentPrashnaType = name;
+            currentGridCount = count;
+            document.getElementById('currentPrashnaTitle').innerText = name;
+            document.getElementById('currentPrashnaTitle2').innerText = name;
+            document.getElementById('userQuestion').value = '';
+            document.getElementById('answerSlot').innerText = 'Select a number to reveal guidance...';
+            document.getElementById('answerSlot').classList.add('placeholder');
+            generateGrid(count);
+            showPage('prashnaPage');
+        }
+
+        function generateGrid(count) {
+            const area = document.getElementById('gridArea');
+            area.innerHTML = '';
+
+            // Responsive grid
+            let cols = 4;
+            if (count === 16) cols = 4;
+            else if (count === 20) cols = 5;
+            else if (count === 36) cols = 6;
+            else if (count === 64) cols = 8;
+
+            area.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+
+            let nums = Array.from({ length: count }, (_, i) => i + 1);
+            nums.sort(() => Math.random() - 0.5);
+
+            nums.forEach(num => {
+                const btn = document.createElement('button');
+                btn.className = 'grid-btn';
+                btn.innerText = num;
+                btn.onclick = () => revealAnswer(num);
+                area.appendChild(btn);
+            });
+        }
+
+        function revealAnswer(num) {
+            const question = document.getElementById('userQuestion').value.trim();
+            if (!question) {
+                alert('Please enter a question first.');
+                return;
+            }
+
+            const library = answerLibraries[currentPrashnaType];
+            const ans = library[num - 1];
+
+            const answerSlot = document.getElementById('answerSlot');
+            answerSlot.classList.remove('placeholder');
+            answerSlot.innerHTML = `<div class="answer-header">Slot ${num} - Divine Guidance</div><div>${ans}</div>`;
+
+            sessionData.push({
+                q: question,
+                a: ans,
+                type: currentPrashnaType,
+                slot: num,
+                timestamp: new Date()
+            });
+
+            updateQuestionCount();
+        }
+
+        function nextQuestion() {
+            document.getElementById('userQuestion').value = '';
+            document.getElementById('answerSlot').innerText = 'Select a number to reveal guidance...';
+            document.getElementById('answerSlot').classList.add('placeholder');
+            generateGrid(currentGridCount);
+        }
+
+        function updateQuestionCount() {
+            document.getElementById('questionCount').textContent = sessionData.length;
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout? Unsaved data will be lost.')) {
+                sessionData = [];
+                document.getElementById('username').value = '';
+                document.getElementById('userQuestion').value = '';
+                showPage('loginPage');
+            }
+        }
+
+        function clearSession() {
+            if (confirm('Clear all session data? This cannot be undone.')) {
+                sessionData = [];
+                updateQuestionCount();
+                alert('Session data cleared.');
+            }
+        }
+
+        async function downloadPDF() {
+            if (sessionData.length === 0) {
+                alert('No session data to download. Ask some questions first.');
+                return;
+            }
+
+            const username = document.getElementById('username').value || 'Guest';
+            const now = new Date();
+            const timestamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}-${String(now.getMinutes()).padStart(2, '0')}`;
+            const fileName = `Prashnavali_${username}_${timestamp}.pdf`;
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            let y = 20;
+            const margin = 15;
+            const pageWidth = 180;
+
+            // Header
+            doc.setFontSize(24);
+            doc.setTextColor(26, 42, 68);
+            doc.text('PRASHNAVALI SESSION', margin, y);
+            y += 12;
+
+            doc.setFontSize(11);
+            doc.setTextColor(100, 100, 100);
+            doc.text(`User: ${username}`, margin, y);
+            y += 7;
+            doc.text(`Date: ${now.toLocaleDateString()} ${now.toLocaleTimeString()}`, margin, y);
+            y += 7;
+            doc.text(`Total Questions: ${sessionData.length}`, margin, y);
+            y += 15;
+
+            // Content
+            let currentType = '';
+            sessionData.forEach((item, index) => {
+                if (item.type !== currentType) {
+                    currentType = item.type;
+                    y += 5;
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(14);
+                    doc.setTextColor(197, 160, 89);
+                    doc.text(currentType, margin, y);
+                    y += 10;
+                }
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(10);
+                doc.setTextColor(26, 42, 68);
+                let qLines = doc.splitTextToSize(`Q${index + 1} (Slot ${item.slot}): ${item.q}`, pageWidth);
+                doc.text(qLines, margin, y);
+                y += qLines.length * 6;
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(9);
+                doc.setTextColor(80, 80, 80);
+                let aLines = doc.splitTextToSize(`Answer: ${item.a}`, pageWidth - 5);
+                doc.text(aLines, margin + 5, y);
+                y += aLines.length * 5.5 + 8;
+
+                if (y > 270) {
+                    doc.addPage();
+                    y = 20;
+                }
+            });
+
+            // Footer
+            doc.setFont('helvetica', 'italic');
+            doc.setFontSize(8);
+            doc.setTextColor(150, 150, 150);
+            doc.text('Prashnavali - Divine Oracle Reading | CosmosGuide', margin, doc.internal.pageSize.getHeight() - 10);
+
+            doc.save(fileName);
+            alert(`PDF downloaded as ${fileName}`);
+        }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            document.getElementById('username').focus();
+        });
+    </script>
+
+</body>
+</html>
